@@ -1,0 +1,50 @@
+import { ImagePlus } from "lucide-react";
+import Image from "next/image";
+import type { Project } from "@/content/types";
+import { ClinicLogo } from "./ClinicLogo";
+import { HandLandmarks } from "./HandLandmarks";
+
+const backgrounds: Record<Project["artwork"], string> = {
+  hand: "bg-(--hand-panel)",
+  clinic: "bg-(--clinic-panel)",
+  empty: "bg-sunken",
+};
+
+type ArtworkProps = Pick<Project, "artwork"> & { compact?: boolean };
+
+function Artwork({ artwork, compact }: ArtworkProps) {
+  if (artwork === "hand") return <HandLandmarks compact={compact} className="h-[82%] w-auto" />;
+  if (artwork === "clinic") return <ClinicLogo compact={compact} />;
+  return <ImagePlus className="size-1/4 max-w-10 text-muted" aria-hidden />;
+}
+
+type ProjectMediaProps = {
+  project: Project;
+  sizes: string;
+  compact?: boolean;
+  className?: string;
+};
+
+/** Shows the project's screenshot, or built-in artwork until one is added. */
+export function ProjectMedia({ project, sizes, compact, className = "" }: ProjectMediaProps) {
+  return (
+    <div
+      className={`relative grid place-items-center overflow-hidden ${backgrounds[project.artwork]} ${className}`}
+    >
+      {project.image ? (
+        <Image
+          src={project.image}
+          alt={project.imageAlt}
+          fill
+          sizes={sizes}
+          className="object-cover object-top"
+        />
+      ) : (
+        // Absolute so the artwork's height follows the frame instead of stretching it.
+        <div className="absolute inset-0 grid place-items-center">
+          <Artwork artwork={project.artwork} compact={compact} />
+        </div>
+      )}
+    </div>
+  );
+}
