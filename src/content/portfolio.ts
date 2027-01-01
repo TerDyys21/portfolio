@@ -135,7 +135,6 @@ export const portfolio: Portfolio = {
   education: {
     degree: "Bachelor of Science in Computer Science",
     school: "Biliran Province State University",
-    startYear: "2023",
     academicYear: "2026-2027",
     expectedGraduation: "2027",
     // Hidden while empty. Add only real ones, e.g. ["Certification name, issuer, 2026"].
@@ -176,8 +175,5 @@ export const portfolio: Portfolio = {
     downloadName: "Dexter-Gesulga-Resume.pdf",
     summary:
       "Fourth-year Computer Science student at Biliran Province State University seeking an on-the-job training placement in software development. Motivated to learn from an experienced team and contribute to working software.",
-    // e.g. [{ school: "School name", years: "2011-2017", address: "Town, Province" }]
-    primaryEducation: [{ school: "Salangi Elementary School", years: "2011-2017", address: "" }],
-    secondaryEducation: [{ school: "Almeria National High School", years: "2017-2023", address: "" }],
   },
 };

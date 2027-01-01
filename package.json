@@ -9,8 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "check:content": "node scripts/check-content.mjs",
-    "resume": "node --no-warnings scripts/build-resume.mjs",
-    "resume:print": "node --no-warnings scripts/build-resume.mjs --print"
+    "resume": "node --no-warnings scripts/build-resume.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",

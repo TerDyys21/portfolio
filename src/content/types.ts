@@ -60,12 +60,6 @@ export type ActivityGroup = {
   entries: ActivityEntry[];
 };
 
-export type SchoolEntry = {
-  school: string;
-  years: string;
-  address: string;
-};
-
 export type Portfolio = {
   profile: {
     name: string;
@@ -90,8 +84,6 @@ export type Portfolio = {
   education: {
     degree: string;
     school: string;
-    /** Printed on the resume PDF. */
-    startYear: string;
     academicYear: string;
     expectedGraduation: string;
     achievements: string[];
@@ -99,15 +91,12 @@ export type Portfolio = {
   };
   activities: ActivityGroup[];
   resume: {
-    /** Portrait on the print version of the PDF only (JPG or PNG). Leave as "" for none. */
+    /** Portrait printed on the PDF (JPG or PNG). Leave as "" for none. */
     photo: string;
     /** The name printed on the PDF resume. Use your full name. */
     name: string;
     file: string;
     downloadName: string;
     summary: string;
-    /** Sections with no entries are left out of the public PDF. */
-    primaryEducation: SchoolEntry[];
-    secondaryEducation: SchoolEntry[];
   };
 };

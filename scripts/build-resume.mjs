@@ -1,24 +1,15 @@
-// Creates the resume PDF from src/content/portfolio.ts.
-//   npm run resume        public/resume.pdf, the version anyone can download from the site
-//   npm run resume:print  private/resume-print.pdf, which adds the photo and private/personal-details.json
-// The private folder is never uploaded. Details that are still empty are left out.
-import { createWriteStream, existsSync, readFileSync } from "node:fs";
+// Creates public/resume.pdf from src/content/portfolio.ts. Run: npm run resume
+import { createWriteStream } from "node:fs";
 import PDFDocument from "pdfkit";
 import { portfolio } from "../src/content/portfolio.ts";
 
-const isPrint = process.argv.includes("--print");
-const OUTPUT = isPrint ? "private/resume-print.pdf" : "public/resume.pdf";
-const DETAILS = "private/personal-details.json";
-const MARGIN = 48;
-// Fits a printed 2x2 inch photo (72 points per inch).
-const PHOTO_SIZE = 146;
-const SIZE = 10;
+const OUTPUT = "public/resume.pdf";
+const MARGIN = 54;
+const PHOTO_SIZE = 92;
+const LABEL_WIDTH = 140;
+const color = { ink: "#111827", muted: "#4b5563", accent: "#1b4f9c", line: "#c9d1dc" };
 
 const { profile, resume, education, skills, projects, activities } = portfolio;
-const personal = isPrint && existsSync(DETAILS) ? JSON.parse(readFileSync(DETAILS, "utf8")) : {};
-
-// The public version has an empty box where a printed photo can be attached.
-const photo = isPrint ? resume.photo : "";
 
 const doc = new PDFDocument({
   size: "A4",
@@ -28,109 +19,123 @@ const doc = new PDFDocument({
 doc.pipe(createWriteStream(OUTPUT));
 
 const contentWidth = doc.page.width - MARGIN * 2;
-const photoBottom = MARGIN + PHOTO_SIZE + 6;
-/** Text and rules stay clear of the photo box while they are beside it. */
-const widthHere = () => (doc.y < photoBottom ? contentWidth - PHOTO_SIZE - 24 : contentWidth);
+const bottom = () => doc.page.height - MARGIN;
 
-const bold = (size = SIZE) => doc.font("Helvetica-Bold").fontSize(size).fillColor("#000000");
-const regular = (size = SIZE) => doc.font("Helvetica").fontSize(size).fillColor("#000000");
+const bold = (size, fill = color.ink) => doc.font("Helvetica-Bold").fontSize(size).fillColor(fill);
+const regular = (size = 10.5, fill = color.ink) =>
+  doc.font("Helvetica").fontSize(size).fillColor(fill);
 
-function rule() {
-  const y = doc.y + 1;
-  doc.moveTo(MARGIN, y).lineTo(MARGIN + widthHere(), y).lineWidth(0.8).strokeColor("#000000").stroke();
-  doc.y = y + 6;
+function keepTogether(height) {
+  if (doc.y + height > bottom()) doc.addPage();
 }
 
 function section(title) {
-  if (doc.y + 50 > doc.page.height - MARGIN) doc.addPage();
-  doc.y += 9;
-  bold(10.5).text(title.toUpperCase(), MARGIN, doc.y, { width: widthHere() });
-  rule();
+  keepTogether(70);
+  doc.moveDown(1.1);
+  bold(12.5, color.accent).text(title, MARGIN);
+  const y = doc.y + 3;
+  doc.moveTo(MARGIN, y).lineTo(MARGIN + contentWidth, y).lineWidth(0.8).strokeColor(color.line).stroke();
+  doc.y = y + 8;
 }
 
-/** Each item is a list of lines; the first one gets the bullet. */
 function bullets(items) {
-  for (const lines of items) {
-    regular().text("•", MARGIN + 10, doc.y, { lineBreak: false });
-    for (const line of lines) {
-      regular().text(line, MARGIN + 26, doc.y, { width: widthHere() - 26, lineGap: 1.5 });
-    }
+  for (const item of items) {
+    const y = doc.y;
+    regular().text("•", MARGIN + 6, y, { lineBreak: false });
+    regular().text(item, MARGIN + 20, y, { width: contentWidth - 20, lineGap: 2 });
   }
   doc.x = MARGIN;
 }
 
-function schools(title, entries) {
-  if (entries.length === 0) return;
-  section(title);
-  bullets(entries.map(({ school, years, address }) => [school, years, address].filter(Boolean)));
+// Header
+const headerTop = doc.y;
+const headerWidth = resume.photo ? contentWidth - PHOTO_SIZE - 20 : contentWidth;
+if (resume.photo) {
+  doc.image(`public${resume.photo}`, MARGIN + contentWidth - PHOTO_SIZE, headerTop, {
+    width: PHOTO_SIZE,
+    height: PHOTO_SIZE,
+  });
+}
+bold(25).text(resume.name, MARGIN, headerTop + 6, { width: headerWidth });
+regular(12, color.accent).text(profile.title, { width: headerWidth });
+doc.moveDown(0.5);
+
+// Details that are still empty are left out, so the PDF never shows blanks.
+const contact = [profile.location, profile.phone, profile.email].filter(Boolean).join("   |   ");
+if (contact) regular(10, color.muted).text(contact, { width: headerWidth });
+for (const url of [profile.githubUrl].filter(Boolean)) {
+  regular(10, color.muted).text(url.replace(/^https?:\/\/(www\.)?/, ""), {
+    width: headerWidth,
+    link: url,
+  });
+}
+doc.y = Math.max(doc.y, resume.photo ? headerTop + PHOTO_SIZE : 0);
+doc.x = MARGIN;
+
+section("Summary");
+regular().text(resume.summary, { width: contentWidth, lineGap: 2.5 });
+
+section("Education");
+bold(11).text(education.degree);
+regular().text(education.school, { lineGap: 2 });
+regular(10, color.muted).text(
+  `Academic year ${education.academicYear}   |   Expected graduation: ${education.expectedGraduation}`,
+);
+if (education.achievements.length > 0) {
+  doc.moveDown(0.4);
+  bullets(education.achievements);
 }
 
-const photoX = MARGIN + contentWidth - PHOTO_SIZE;
-if (photo) {
-  doc.image(`public${photo}`, photoX, MARGIN, { width: PHOTO_SIZE, height: PHOTO_SIZE });
+section("Technical skills");
+for (const { title, skills: items } of skills) {
+  const y = doc.y;
+  bold(10.5).text(title, MARGIN, y, { width: LABEL_WIDTH + 20 });
+  const afterLabel = doc.y;
+  regular().text(items.map(({ name }) => name).join(", "), MARGIN + LABEL_WIDTH + 20, y, {
+    width: contentWidth - LABEL_WIDTH - 20,
+  });
+  doc.y = Math.max(afterLabel, doc.y) + 3.5;
+  doc.x = MARGIN;
 }
-doc.rect(photoX, MARGIN, PHOTO_SIZE, PHOTO_SIZE).lineWidth(0.8).strokeColor("#000000").stroke();
-bold(17).text(resume.name.toUpperCase(), MARGIN, MARGIN, { width: widthHere() });
-const phone = profile.phone || personal.phone;
-regular(9.5).text([phone, profile.email, profile.location].filter(Boolean).join("  |  "), {
-  width: widthHere(),
-});
-doc.y += 4;
-
-section("Objectives");
-regular().text(resume.summary, MARGIN, doc.y, { width: widthHere(), lineGap: 1.5 });
-
-const fields = ["Age", "Sex", "Birthday", "Civil Status", "Weight", "Height", "Citizenship", "Religion"];
-const filled = fields.filter((field) => personal[field]);
-if (filled.length > 0) {
-  section("Personal information");
-  bullets(filled.map((field) => [`${field}: ${personal[field]}`]));
-}
-
-section("Skills");
-bullets(skills.map(({ title, skills: items }) => [`${title}: ${items.map(({ name }) => name).join(", ")}`]));
 
 section("Projects");
-bullets(
-  projects.map(({ name, subtitle, technologies }) => [
-    [name, subtitle].filter(Boolean).join(" - "),
-    `Built with ${technologies.join(", ")}`,
-  ]),
-);
+projects.forEach(({ name, subtitle, description, technologies, features, githubUrl }, index) => {
+  keepTogether(110);
+  if (index > 0) doc.moveDown(0.8);
+  bold(11).text(name, MARGIN);
+  if (subtitle) regular(10, color.muted).text(subtitle, { width: contentWidth, lineGap: 2 });
+  doc.moveDown(0.25);
+  regular().text(description, { width: contentWidth, lineGap: 2 });
+  doc.moveDown(0.25);
+  bullets(features);
+  doc.moveDown(0.25);
+  bold(10).text("Built with: ", { continued: true });
+  regular(10).text(technologies.join(", "));
+  if (githubUrl) regular(10, color.accent).text(githubUrl, { link: githubUrl });
+});
 
 // Academic projects already appear under Projects.
 const experience = activities.filter(({ icon, entries }) => icon !== "academic" && entries.length);
-for (const { title: group, entries } of experience) {
-  section(group);
-  bullets(
-    entries.map(({ title, organization, date, description }) =>
-      [title, organization, date, description].filter(Boolean),
-    ),
-  );
+if (experience.length > 0) {
+  section("Experience and activities");
+  for (const { title: group, entries } of experience) {
+    bold(10.5, color.muted).text(group);
+    for (const { title, organization, date, description } of entries) {
+      keepTogether(50);
+      bold(10.5).text(title);
+      const details = [organization, date].filter(Boolean).join("   |   ");
+      if (details) regular(10, color.muted).text(details);
+      if (description) regular().text(description, { width: contentWidth, lineGap: 2 });
+      doc.moveDown(0.4);
+    }
+  }
 }
-
-schools("Primary education", resume.primaryEducation);
-schools("Secondary education", resume.secondaryEducation);
-section("Tertiary education");
-bullets([
-  [
-    education.school,
-    education.degree,
-    `${education.startYear}-Present, expected graduation ${education.expectedGraduation}`,
-    ...education.achievements,
-  ],
-]);
 
 if (education.certifications.length > 0) {
   section("Certifications");
-  bullets(education.certifications.map((certification) => [certification]));
+  bullets(education.certifications);
 }
-
-doc.y += 10;
-rule();
-bold().text("I hereby certify that the above information is true and correct to the best of my knowledge.", {
-  width: contentWidth,
-});
 
 doc.end();
 console.log(`Created ${OUTPUT}`);
+if (!profile.email) console.log("Note: there is no email in portfolio.ts yet, so the resume has none.");
