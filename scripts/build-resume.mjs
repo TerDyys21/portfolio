@@ -116,7 +116,7 @@ bullets([
   [
     education.school,
     education.degree,
-    `Academic year ${education.academicYear}, expected graduation ${education.expectedGraduation}`,
+    `${education.startYear}-Present, expected graduation ${education.expectedGraduation}`,
     ...education.achievements,
   ],
 ]);

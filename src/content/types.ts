@@ -90,6 +90,8 @@ export type Portfolio = {
   education: {
     degree: string;
     school: string;
+    /** Printed on the resume PDF. */
+    startYear: string;
     academicYear: string;
     expectedGraduation: string;
     achievements: string[];
