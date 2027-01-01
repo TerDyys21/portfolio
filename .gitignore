@@ -20,5 +20,8 @@ next-env.d.ts
 Thumbs.db
 *.log
 
+# personal details and the print resume, kept on this computer only
+/private
+
 # unedited photos, kept on this computer only
 /originals

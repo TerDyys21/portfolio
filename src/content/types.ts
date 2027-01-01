@@ -60,6 +60,12 @@ export type ActivityGroup = {
   entries: ActivityEntry[];
 };
 
+export type SchoolEntry = {
+  school: string;
+  years: string;
+  address: string;
+};
+
 export type Portfolio = {
   profile: {
     name: string;
@@ -98,5 +104,8 @@ export type Portfolio = {
     file: string;
     downloadName: string;
     summary: string;
+    /** Sections with no entries are left out of the public PDF. */
+    primaryEducation: SchoolEntry[];
+    secondaryEducation: SchoolEntry[];
   };
 };

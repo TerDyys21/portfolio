@@ -175,5 +175,8 @@ export const portfolio: Portfolio = {
     downloadName: "Dexter-Gesulga-Resume.pdf",
     summary:
       "Fourth-year Computer Science student at Biliran Province State University seeking an on-the-job training placement in software development. Motivated to learn from an experienced team and contribute to working software.",
+    // e.g. [{ school: "School name", years: "2011-2017", address: "Town, Province" }]
+    primaryEducation: [{ school: "Salangi Elementary School", years: "", address: "" }],
+    secondaryEducation: [{ school: "Almeria National High School", years: "", address: "" }],
   },
 };
