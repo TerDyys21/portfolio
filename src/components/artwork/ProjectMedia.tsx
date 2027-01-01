@@ -5,7 +5,7 @@ import { ClinicLogo } from "./ClinicLogo";
 import { SenasLogo } from "./SenasLogo";
 
 const backgrounds: Record<Project["artwork"], string> = {
-  senas: "bg-(--senas-panel)",
+  senas: "", // The round logo stands on the card itself.
   clinic: "bg-(--clinic-panel)",
   empty: "bg-sunken",
 };
@@ -14,7 +14,7 @@ type ArtworkProps = Pick<Project, "artwork"> & { compact?: boolean };
 
 function Artwork({ artwork, compact }: ArtworkProps) {
   if (artwork === "senas") {
-    return <SenasLogo className={compact ? "h-[88%] w-auto" : "h-[72%] w-auto drop-shadow-lg"} />;
+    return <SenasLogo className={`w-auto ${compact ? "h-[94%] drop-shadow-sm" : "h-[80%] drop-shadow-lg"}`} />;
   }
   if (artwork === "clinic") return <ClinicLogo compact={compact} />;
   return <ImagePlus className="size-1/4 max-w-10 text-muted" aria-hidden />;
