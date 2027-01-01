@@ -4,7 +4,7 @@ import PDFDocument from "pdfkit";
 import { portfolio } from "../src/content/portfolio.ts";
 
 const OUTPUT = "public/resume.pdf";
-const MARGIN = 54;
+const MARGIN = 44;
 const PHOTO_SIZE = 92;
 const LABEL_WIDTH = 140;
 // All text is black; only the rules between sections are gray.
@@ -23,7 +23,7 @@ const contentWidth = doc.page.width - MARGIN * 2;
 const bottom = () => doc.page.height - MARGIN;
 
 const bold = (size) => doc.font("Helvetica-Bold").fontSize(size).fillColor(color.text);
-const regular = (size = 10.5) => doc.font("Helvetica").fontSize(size).fillColor(color.text);
+const regular = (size = 10) => doc.font("Helvetica").fontSize(size).fillColor(color.text);
 
 function keepTogether(height) {
   if (doc.y + height > bottom()) doc.addPage();
@@ -31,8 +31,8 @@ function keepTogether(height) {
 
 function section(title) {
   keepTogether(70);
-  doc.moveDown(1.1);
-  bold(12.5).text(title, MARGIN);
+  doc.moveDown(0.7);
+  bold(12).text(title, MARGIN);
   const y = doc.y + 3;
   doc.moveTo(MARGIN, y).lineTo(MARGIN + contentWidth, y).lineWidth(0.8).strokeColor(color.line).stroke();
   doc.y = y + 8;
@@ -63,7 +63,7 @@ doc.moveDown(0.5);
 // Details that are still empty are left out, so the PDF never shows blanks.
 const contact = [profile.location, profile.phone, profile.email].filter(Boolean).join("   |   ");
 if (contact) regular(10).text(contact, { width: headerWidth });
-for (const url of [profile.githubUrl].filter(Boolean)) {
+for (const url of [resume.portfolioUrl, profile.githubUrl].filter(Boolean)) {
   regular(10).text(url.replace(/^https?:\/\/(www\.)?/, ""), {
     width: headerWidth,
     link: url,
@@ -72,7 +72,7 @@ for (const url of [profile.githubUrl].filter(Boolean)) {
 doc.y = Math.max(doc.y, resume.photo ? headerTop + PHOTO_SIZE : 0);
 doc.x = MARGIN;
 
-section("Summary");
+section("Career objective");
 regular().text(resume.summary, { width: contentWidth, lineGap: 2.5 });
 
 section("Education");
@@ -84,6 +84,11 @@ regular(10).text(
 if (education.achievements.length > 0) {
   doc.moveDown(0.4);
   bullets(education.achievements);
+}
+
+if (resume.previousSchools.length > 0) doc.moveDown(0.3);
+for (const { level, school } of resume.previousSchools) {
+  regular().text(`${level}: ${school}`, MARGIN, doc.y, { lineGap: 2 });
 }
 
 section("Technical skills");
@@ -129,6 +134,11 @@ if (experience.length > 0) {
       doc.moveDown(0.4);
     }
   }
+}
+
+if (resume.strengths.length > 0) {
+  section("Strengths");
+  bullets(resume.strengths);
 }
 
 if (education.certifications.length > 0) {

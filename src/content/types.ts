@@ -98,5 +98,9 @@ export type Portfolio = {
     file: string;
     downloadName: string;
     summary: string;
+    /** The next three are printed on the PDF only. */
+    portfolioUrl: string;
+    strengths: string[];
+    previousSchools: { level: string; school: string }[];
   };
 };

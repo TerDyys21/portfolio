@@ -175,5 +175,15 @@ export const portfolio: Portfolio = {
     downloadName: "Dexter-Gesulga-Resume.pdf",
     summary:
       "Fourth-year Computer Science student at Biliran Province State University seeking an on-the-job training placement in software development. Motivated to learn from an experienced team and contribute to working software.",
+    portfolioUrl: "https://dexter-gesulga.vercel.app",
+    strengths: [
+      "Problem solving: I break a problem into smaller parts, test each one, and learn from what fails.",
+      "Willing to learn: most of my technical skills come from building my own projects.",
+      "Open to feedback: I want to learn how professional developers plan, review, and ship their work.",
+    ],
+    previousSchools: [
+      { level: "Secondary", school: "Almeria National High School" },
+      { level: "Primary", school: "Salangi Elementary School" },
+    ],
   },
 };
