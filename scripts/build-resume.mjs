@@ -1,6 +1,6 @@
 // Creates the resume PDF from src/content/portfolio.ts.
 //   npm run resume        public/resume.pdf, the version anyone can download from the site
-//   npm run resume:print  private/resume-print.pdf, which adds private/personal-details.json
+//   npm run resume:print  private/resume-print.pdf, which adds the photo and private/personal-details.json
 // The private folder is never uploaded. Details that are still empty are left out.
 import { createWriteStream, existsSync, readFileSync } from "node:fs";
 import PDFDocument from "pdfkit";
@@ -16,6 +16,8 @@ const SIZE = 10;
 const { profile, resume, education, skills, projects, activities } = portfolio;
 const personal = isPrint && existsSync(DETAILS) ? JSON.parse(readFileSync(DETAILS, "utf8")) : {};
 
+const photo = isPrint ? resume.photo : "";
+
 const doc = new PDFDocument({
   size: "A4",
   margin: MARGIN,
@@ -24,7 +26,7 @@ const doc = new PDFDocument({
 doc.pipe(createWriteStream(OUTPUT));
 
 const contentWidth = doc.page.width - MARGIN * 2;
-const photoBottom = resume.photo ? MARGIN + PHOTO_SIZE + 6 : 0;
+const photoBottom = photo ? MARGIN + PHOTO_SIZE + 6 : 0;
 /** Text and rules stay clear of the photo while they are beside it. */
 const widthHere = () => (doc.y < photoBottom ? contentWidth - PHOTO_SIZE - 24 : contentWidth);
 
@@ -61,9 +63,9 @@ function schools(title, entries) {
   bullets(entries.map(({ school, years, address }) => [school, years, address].filter(Boolean)));
 }
 
-if (resume.photo) {
+if (photo) {
   const x = MARGIN + contentWidth - PHOTO_SIZE;
-  doc.image(`public${resume.photo}`, x, MARGIN, { width: PHOTO_SIZE, height: PHOTO_SIZE });
+  doc.image(`public${photo}`, x, MARGIN, { width: PHOTO_SIZE, height: PHOTO_SIZE });
   doc.rect(x, MARGIN, PHOTO_SIZE, PHOTO_SIZE).lineWidth(0.8).strokeColor("#000000").stroke();
 }
 bold(17).text(resume.name.toUpperCase(), MARGIN, MARGIN, { width: widthHere() });

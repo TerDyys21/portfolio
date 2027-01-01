@@ -97,7 +97,7 @@ export type Portfolio = {
   };
   activities: ActivityGroup[];
   resume: {
-    /** Portrait printed on the PDF (JPG or PNG). Leave as "" for none. */
+    /** Portrait on the print version of the PDF only (JPG or PNG). Leave as "" for none. */
     photo: string;
     /** The name printed on the PDF resume. Use your full name. */
     name: string;
