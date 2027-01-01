@@ -7,7 +7,8 @@ const OUTPUT = "public/resume.pdf";
 const MARGIN = 54;
 const PHOTO_SIZE = 92;
 const LABEL_WIDTH = 140;
-const color = { ink: "#111827", muted: "#4b5563", accent: "#1b4f9c", line: "#c9d1dc" };
+// All text is black; only the rules between sections are gray.
+const color = { text: "#000000", line: "#c9d1dc" };
 
 const { profile, resume, education, skills, projects, activities } = portfolio;
 
@@ -21,9 +22,8 @@ doc.pipe(createWriteStream(OUTPUT));
 const contentWidth = doc.page.width - MARGIN * 2;
 const bottom = () => doc.page.height - MARGIN;
 
-const bold = (size, fill = color.ink) => doc.font("Helvetica-Bold").fontSize(size).fillColor(fill);
-const regular = (size = 10.5, fill = color.ink) =>
-  doc.font("Helvetica").fontSize(size).fillColor(fill);
+const bold = (size) => doc.font("Helvetica-Bold").fontSize(size).fillColor(color.text);
+const regular = (size = 10.5) => doc.font("Helvetica").fontSize(size).fillColor(color.text);
 
 function keepTogether(height) {
   if (doc.y + height > bottom()) doc.addPage();
@@ -32,7 +32,7 @@ function keepTogether(height) {
 function section(title) {
   keepTogether(70);
   doc.moveDown(1.1);
-  bold(12.5, color.accent).text(title, MARGIN);
+  bold(12.5).text(title, MARGIN);
   const y = doc.y + 3;
   doc.moveTo(MARGIN, y).lineTo(MARGIN + contentWidth, y).lineWidth(0.8).strokeColor(color.line).stroke();
   doc.y = y + 8;
@@ -57,14 +57,14 @@ if (resume.photo) {
   });
 }
 bold(25).text(resume.name, MARGIN, headerTop + 6, { width: headerWidth });
-regular(12, color.accent).text(profile.title, { width: headerWidth });
+regular(12).text(profile.title, { width: headerWidth });
 doc.moveDown(0.5);
 
 // Details that are still empty are left out, so the PDF never shows blanks.
 const contact = [profile.location, profile.phone, profile.email].filter(Boolean).join("   |   ");
-if (contact) regular(10, color.muted).text(contact, { width: headerWidth });
+if (contact) regular(10).text(contact, { width: headerWidth });
 for (const url of [profile.githubUrl].filter(Boolean)) {
-  regular(10, color.muted).text(url.replace(/^https?:\/\/(www\.)?/, ""), {
+  regular(10).text(url.replace(/^https?:\/\/(www\.)?/, ""), {
     width: headerWidth,
     link: url,
   });
@@ -78,7 +78,7 @@ regular().text(resume.summary, { width: contentWidth, lineGap: 2.5 });
 section("Education");
 bold(11).text(education.degree);
 regular().text(education.school, { lineGap: 2 });
-regular(10, color.muted).text(
+regular(10).text(
   `Academic year ${education.academicYear}   |   Expected graduation: ${education.expectedGraduation}`,
 );
 if (education.achievements.length > 0) {
@@ -103,7 +103,7 @@ projects.forEach(({ name, subtitle, description, technologies, features, githubU
   keepTogether(110);
   if (index > 0) doc.moveDown(0.8);
   bold(11).text(name, MARGIN);
-  if (subtitle) regular(10, color.muted).text(subtitle, { width: contentWidth, lineGap: 2 });
+  if (subtitle) regular(10).text(subtitle, { width: contentWidth, lineGap: 2 });
   doc.moveDown(0.25);
   regular().text(description, { width: contentWidth, lineGap: 2 });
   doc.moveDown(0.25);
@@ -111,7 +111,7 @@ projects.forEach(({ name, subtitle, description, technologies, features, githubU
   doc.moveDown(0.25);
   bold(10).text("Built with: ", { continued: true });
   regular(10).text(technologies.join(", "));
-  if (githubUrl) regular(10, color.accent).text(githubUrl, { link: githubUrl });
+  if (githubUrl) regular(10).text(githubUrl, { link: githubUrl });
 });
 
 // Academic projects already appear under Projects.
@@ -119,12 +119,12 @@ const experience = activities.filter(({ icon, entries }) => icon !== "academic" 
 if (experience.length > 0) {
   section("Experience and activities");
   for (const { title: group, entries } of experience) {
-    bold(10.5, color.muted).text(group);
+    bold(10.5).text(group);
     for (const { title, organization, date, description } of entries) {
       keepTogether(50);
       bold(10.5).text(title);
       const details = [organization, date].filter(Boolean).join("   |   ");
-      if (details) regular(10, color.muted).text(details);
+      if (details) regular(10).text(details);
       if (description) regular().text(description, { width: contentWidth, lineGap: 2 });
       doc.moveDown(0.4);
     }
