@@ -10,12 +10,14 @@ const isPrint = process.argv.includes("--print");
 const OUTPUT = isPrint ? "private/resume-print.pdf" : "public/resume.pdf";
 const DETAILS = "private/personal-details.json";
 const MARGIN = 48;
-const PHOTO_SIZE = 104;
+// Fits a printed 2x2 inch photo (72 points per inch).
+const PHOTO_SIZE = 146;
 const SIZE = 10;
 
 const { profile, resume, education, skills, projects, activities } = portfolio;
 const personal = isPrint && existsSync(DETAILS) ? JSON.parse(readFileSync(DETAILS, "utf8")) : {};
 
+// The public version has an empty box where a printed photo can be attached.
 const photo = isPrint ? resume.photo : "";
 
 const doc = new PDFDocument({
@@ -26,8 +28,8 @@ const doc = new PDFDocument({
 doc.pipe(createWriteStream(OUTPUT));
 
 const contentWidth = doc.page.width - MARGIN * 2;
-const photoBottom = photo ? MARGIN + PHOTO_SIZE + 6 : 0;
-/** Text and rules stay clear of the photo while they are beside it. */
+const photoBottom = MARGIN + PHOTO_SIZE + 6;
+/** Text and rules stay clear of the photo box while they are beside it. */
 const widthHere = () => (doc.y < photoBottom ? contentWidth - PHOTO_SIZE - 24 : contentWidth);
 
 const bold = (size = SIZE) => doc.font("Helvetica-Bold").fontSize(size).fillColor("#000000");
@@ -63,11 +65,11 @@ function schools(title, entries) {
   bullets(entries.map(({ school, years, address }) => [school, years, address].filter(Boolean)));
 }
 
+const photoX = MARGIN + contentWidth - PHOTO_SIZE;
 if (photo) {
-  const x = MARGIN + contentWidth - PHOTO_SIZE;
-  doc.image(`public${photo}`, x, MARGIN, { width: PHOTO_SIZE, height: PHOTO_SIZE });
-  doc.rect(x, MARGIN, PHOTO_SIZE, PHOTO_SIZE).lineWidth(0.8).strokeColor("#000000").stroke();
+  doc.image(`public${photo}`, photoX, MARGIN, { width: PHOTO_SIZE, height: PHOTO_SIZE });
 }
+doc.rect(photoX, MARGIN, PHOTO_SIZE, PHOTO_SIZE).lineWidth(0.8).strokeColor("#000000").stroke();
 bold(17).text(resume.name.toUpperCase(), MARGIN, MARGIN, { width: widthHere() });
 const phone = profile.phone || personal.phone;
 regular(9.5).text([phone, profile.email, profile.location].filter(Boolean).join("  |  "), {
