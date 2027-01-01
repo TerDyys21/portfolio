@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", url: "/", title: siteTitle, description: siteDescription },
   twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription },
+  // Proves ownership to Google Search Console. Removing it ends the verification.
+  verification: { google: "kgXtJ3x0btnD0YOo5WplmdiPK-ET-Sxzus3TsP4O7ZY" },
 };
 
 export const viewport: Viewport = {
