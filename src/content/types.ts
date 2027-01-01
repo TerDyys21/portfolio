@@ -41,7 +41,7 @@ export type Project = {
   /** Path inside /public, e.g. "/projects/senas.png". Leave as "" to show the built-in artwork. */
   image: string;
   imageAlt: string;
-  artwork: "hand" | "clinic" | "empty";
+  artwork: "senas" | "clinic" | "empty";
   /** Featured projects get a large card and appear on the first screen. */
   featured: boolean;
 };

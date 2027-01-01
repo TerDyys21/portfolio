@@ -108,7 +108,7 @@ export const portfolio: Portfolio = {
       demoUrl: "",
       image: "",
       imageAlt: "Screenshot of the SEÑAS translation system",
-      artwork: "hand",
+      artwork: "senas",
       featured: true,
     },
     {

@@ -23,7 +23,7 @@ function createJoints(width: number, height: number): Joint[] {
   });
 }
 
-/** Slow, faint joints and links behind the page, echoing the SEÑAS hand artwork. */
+/** Slow, faint joints and links behind the page, echoing the hand landmarks SEÑAS tracks. */
 export function MovingBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 

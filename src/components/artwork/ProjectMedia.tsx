@@ -2,10 +2,10 @@ import { ImagePlus } from "lucide-react";
 import Image from "next/image";
 import type { Project } from "@/content/types";
 import { ClinicLogo } from "./ClinicLogo";
-import { HandLandmarks } from "./HandLandmarks";
+import { SenasLogo } from "./SenasLogo";
 
 const backgrounds: Record<Project["artwork"], string> = {
-  hand: "bg-(--hand-panel)",
+  senas: "bg-(--senas-panel)",
   clinic: "bg-(--clinic-panel)",
   empty: "bg-sunken",
 };
@@ -13,7 +13,9 @@ const backgrounds: Record<Project["artwork"], string> = {
 type ArtworkProps = Pick<Project, "artwork"> & { compact?: boolean };
 
 function Artwork({ artwork, compact }: ArtworkProps) {
-  if (artwork === "hand") return <HandLandmarks compact={compact} className="h-[82%] w-auto" />;
+  if (artwork === "senas") {
+    return <SenasLogo className={compact ? "h-[88%] w-auto" : "h-[72%] w-auto drop-shadow-lg"} />;
+  }
   if (artwork === "clinic") return <ClinicLogo compact={compact} />;
   return <ImagePlus className="size-1/4 max-w-10 text-muted" aria-hidden />;
 }
