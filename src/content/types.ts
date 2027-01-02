@@ -16,8 +16,6 @@ export type ActivityIcon =
   | "volunteer";
 
 export type Skill = {
-  /** Leaves the skill out of the resume, for example when its Strengths already say it. */
-  websiteOnly?: boolean;
   name: string;
   /** Optional, in your own words, e.g. "Used in coursework". Leave out to show the name only. */
   level?: string;
@@ -28,6 +26,9 @@ export type SkillCategory = {
   icon: SkillIcon;
   skills: Skill[];
 };
+
+/** One line of the resume: a bold label with its text beside it. */
+export type ResumeRow = { label: string; text: string };
 
 export type Project = {
   slug: string;
@@ -100,9 +101,9 @@ export type Portfolio = {
     file: string;
     downloadName: string;
     summary: string;
-    /** The next three are printed on the PDF only. */
     portfolioUrl: string;
-    strengths: string[];
-    previousSchools: { level: string; school: string }[];
+    skills: ResumeRow[];
+    projects: ResumeRow[];
+    previousSchools: ResumeRow[];
   };
 };

@@ -90,7 +90,7 @@ export const portfolio: Portfolio = {
         { name: "Object-oriented programming" },
         { name: "Data structures" },
         { name: "Debugging" },
-        { name: "Willing to learn", websiteOnly: true },
+        { name: "Willing to learn" },
       ],
     },
   ],
@@ -179,16 +179,23 @@ export const portfolio: Portfolio = {
     file: "/resume.pdf",
     downloadName: "Dexter-Gesulga-Resume.pdf",
     summary:
-      "Fourth-year Computer Science student at Biliran Province State University seeking an on-the-job training placement in software development. Motivated to learn from an experienced team and contribute to working software.",
+      "Fourth-year Computer Science student looking for an OJT in software development, where I can help build working software and learn from an experienced team.",
     portfolioUrl: "https://dexter-gesulga.vercel.app",
-    strengths: [
-      "Problem solving: I break a problem into smaller parts, test each one, and learn from what fails.",
-      "Willing to learn: most of my technical skills come from building my own projects.",
-      "Open to feedback: I want to learn how professional developers plan, review, and ship their work.",
+    skills: [
+      { label: "Programming", text: "Java, JavaScript, PHP" },
+      { label: "Web development", text: "HTML, CSS, Bootstrap" },
+      { label: "Database", text: "MySQL" },
+      { label: "Computer vision", text: "OpenCV, MediaPipe" },
+      { label: "Tools", text: "Git, GitHub, Visual Studio Code, XAMPP" },
+      { label: "Personal", text: "Problem solving, willing to learn, open to feedback" },
     ],
-    previousSchools: [
-      { level: "Secondary", school: "Almeria National High School" },
-      { level: "Primary", school: "Salangi Elementary School" },
+    projects: [
+      { label: "SEÑAS", text: "Translates Filipino Sign Language in real time for use at home." },
+      {
+        label: "Baby Moms Care Clinic",
+        text: "Web application for pregnancy care and clinic management.",
+      },
     ],
+    previousSchools: [{ label: "Secondary", text: "Almeria National High School" }],
   },
 };
