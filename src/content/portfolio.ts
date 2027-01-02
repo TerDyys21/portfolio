@@ -179,7 +179,7 @@ export const portfolio: Portfolio = {
     file: "/resume.pdf",
     downloadName: "Dexter-Gesulga-Resume.pdf",
     summary:
-      "Fourth-year Computer Science student at Biliran Province State University seeking an on-the-job training placement in software development. I want to apply what I have learned from my web and sign language projects to real software, strengthen my programming and database skills, and learn from an experienced team how professional developers plan, review, and ship their work.",
+      "Fourth-year Computer Science student at Biliran Province State University seeking an on-the-job training placement in software development. I want to learn from an experienced team how professional developers plan, review, and ship their work.",
     portfolioUrl: "https://dexter-gesulga.vercel.app",
     skills: [
       { label: "Programming", text: "Java, JavaScript, PHP" },
