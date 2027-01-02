@@ -84,9 +84,14 @@ export const portfolio: Portfolio = {
       skills: [{ name: "Visual Studio Code" }, { name: "Git" }, { name: "GitHub" }, { name: "XAMPP" }],
     },
     {
-      title: "Other technical skills",
+      title: "Other skills",
       icon: "other",
-      skills: [{ name: "Object-oriented programming" }, { name: "Data structures" }, { name: "Debugging" }],
+      skills: [
+        { name: "Object-oriented programming" },
+        { name: "Data structures" },
+        { name: "Debugging" },
+        { name: "Willing to learn", websiteOnly: true },
+      ],
     },
   ],
 

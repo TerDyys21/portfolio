@@ -92,7 +92,8 @@ for (const { level, school } of resume.previousSchools) {
 }
 
 section("Technical skills");
-for (const { title, skills: items } of skills) {
+for (const { title, skills: all } of skills) {
+  const items = all.filter((skill) => !skill.websiteOnly);
   const y = doc.y;
   bold(10.5).text(title, MARGIN, y, { width: LABEL_WIDTH + 20 });
   const afterLabel = doc.y;

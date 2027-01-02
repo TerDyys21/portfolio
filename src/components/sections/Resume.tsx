@@ -7,6 +7,13 @@ import { portfolio } from "@/content/portfolio";
 
 const { profile, resume, education, skills, projects } = portfolio;
 
+const resumeSkills = new Set(
+  skills
+    .flatMap((category) => category.skills)
+    .filter((skill) => !skill.websiteOnly)
+    .map(({ name }) => name),
+);
+
 function SheetBlock({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="border-t border-[#d8e1ec] pt-3">
@@ -59,9 +66,7 @@ function ResumeSheet() {
           <SheetBlock title="Technical skills">
             <p>
               <Text>
-                {[...new Set(skills.flatMap((category) => category.skills.map(({ name }) => name)))].join(
-                  ", ",
-                )}
+                {[...resumeSkills].join(", ")}
               </Text>
             </p>
           </SheetBlock>

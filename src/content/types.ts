@@ -16,6 +16,8 @@ export type ActivityIcon =
   | "volunteer";
 
 export type Skill = {
+  /** Leaves the skill out of the resume, for example when its Strengths already say it. */
+  websiteOnly?: boolean;
   name: string;
   /** Optional, in your own words, e.g. "Used in coursework". Leave out to show the name only. */
   level?: string;
